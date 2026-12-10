@@ -40,29 +40,33 @@ def split_stats(enc, text):
         clusters += 1
         if any(a < p < b for p in bounds) or any(span_count.get(c, 0) > 1 for c in range(a, b)): split += 1
     return clusters, split, byte_split
-res = []
-for label, f, note in MODELS:
-    tk = Tokenizer.from_file(f"{P}/tok/{f}.json")
-    row = {"model": label, "note": note, "vocab": tk.get_vocab_size()}
-    for lang, lines in TEXT.items():
-        n = cl = sp = bs = 0
-        for t in lines:
-            e = tk.encode(t, add_special_tokens=False); n += len(e.ids)
-            if lang != "English":
-                c, s, b = split_stats(e, t); cl += c; sp += s; bs += b
-        row[lang] = n
-        if lang != "English": row[lang + "_akshara_split_pct"] = round(100 * sp / cl, 1)
-    res.append(row); print(label, {k: row[k] for k in LANGS}, file=sys.stderr)
-for name, encname in [("GPT-4 / GPT-3.5 (OpenAI, cl100k)", "cl100k_base"), ("GPT-4o (OpenAI, o200k)", "o200k_base")]:
-    enc = tiktoken.get_encoding(encname)
-    row = {"model": name, "note": "tiktoken; split rate not measured", "vocab": enc.n_vocab}
-    for lang, lines in TEXT.items(): row[lang] = sum(len(enc.encode(t)) for t in lines)
-    res.append(row)
-chars = {lang: sum(len(t) for t in lines) for lang, lines in TEXT.items()}
-for r in res:
-    for lang in LANGS:
-        if lang != "English": r[lang + "_tax"] = round(r[lang] / r["English"], 2)
-json.dump({"chars": chars, "rows": res}, open(f"{P}/results/token_tax.json", "w"), ensure_ascii=False, indent=1)
-print(f"{'model':34}{'vocab':>8}{'Eng':>8}{'Ben':>8}{'tax':>6}{'split%':>8}{'Hindi':>6}{'Tamil':>6}")
-for r in sorted(res, key=lambda r: r["Bengali_tax"]):
-    print(f"{r['model']:34}{r['vocab']:>8}{r['English']:>8}{r['Bengali']:>8}{r['Bengali_tax']:>6}{str(r.get('Bengali_akshara_split_pct','-')):>8}{r['Hindi_tax']:>6}{r['Tamil_tax']:>6}")
+def main():
+    res = []
+    for label, f, note in MODELS:
+        tk = Tokenizer.from_file(f"{P}/tok/{f}.json")
+        row = {"model": label, "note": note, "vocab": tk.get_vocab_size()}
+        for lang, lines in TEXT.items():
+            n = cl = sp = bs = 0
+            for t in lines:
+                e = tk.encode(t, add_special_tokens=False); n += len(e.ids)
+                if lang != "English":
+                    c, s, b = split_stats(e, t); cl += c; sp += s; bs += b
+            row[lang] = n
+            if lang != "English": row[lang + "_akshara_split_pct"] = round(100 * sp / cl, 1)
+        res.append(row); print(label, {k: row[k] for k in LANGS}, file=sys.stderr)
+    for name, encname in [("GPT-4 / GPT-3.5 (OpenAI, cl100k)", "cl100k_base"), ("GPT-4o (OpenAI, o200k)", "o200k_base")]:
+        enc = tiktoken.get_encoding(encname)
+        row = {"model": name, "note": "tiktoken; split rate not measured", "vocab": enc.n_vocab}
+        for lang, lines in TEXT.items(): row[lang] = sum(len(enc.encode(t)) for t in lines)
+        res.append(row)
+    chars = {lang: sum(len(t) for t in lines) for lang, lines in TEXT.items()}
+    for r in res:
+        for lang in LANGS:
+            if lang != "English": r[lang + "_tax"] = round(r[lang] / r["English"], 2)
+    json.dump({"chars": chars, "rows": res}, open(f"{P}/results/token_tax.json", "w"), ensure_ascii=False, indent=1)
+    print(f"{'model':34}{'vocab':>8}{'Eng':>8}{'Ben':>8}{'tax':>6}{'split%':>8}{'Hindi':>6}{'Tamil':>6}")
+    for r in sorted(res, key=lambda r: r["Bengali_tax"]):
+        print(f"{r['model']:34}{r['vocab']:>8}{r['English']:>8}{r['Bengali']:>8}{r['Bengali_tax']:>6}{str(r.get('Bengali_akshara_split_pct','-')):>8}{r['Hindi_tax']:>6}{r['Tamil_tax']:>6}")
+
+if __name__ == "__main__":
+    main()

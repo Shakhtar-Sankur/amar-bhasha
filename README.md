@@ -66,6 +66,32 @@ Ministral 8B (2410) has matching files (0.0% difference in every language).
 
 Scripts: `scripts/mistral_check.py`, `scripts/hf_default_check.py`, `scripts/regexfix.py`.
 
+## Native Bengali check: Rabindranath Tagore's *Golpoguccho*
+
+FLORES-200 is English news translated into Bengali. To check the tax on Bengali written in Paschimbanga, the same tokenizers were run on **all 33 stories of *Golpoguccho*, volume 1** (কাবুলিওয়ালা, পোস্ট্‌মাস্টার, ছুটি, সুভা, সমাপ্তি and the rest; 70,137 Bengali words), taken from Bengali Wikisource.
+
+| Tokenizer | Tokens per 100 words, Tagore | Tokens per 100 words, FLORES Bengali | Tagore ÷ FLORES | Clusters cut, Tagore |
+|---|---:|---:|---:|---:|
+| IndicBERT v2 (IIT Madras) | 171 | 143 | 1.19 | 6.3% |
+| Gemma 3 (Google) ¹ | 176 | 171 | 1.03 | 8.4% |
+| BLOOM (BigScience) | 179 | 168 | 1.07 | 12.2% |
+| NLLB-200 (Meta) | 228 | 204 | 1.12 | 13.2% |
+| Sarvam-1 (Sarvam, India) | 231 | 210 | 1.10 | 16.1% |
+| XLM-RoBERTa (Meta) | 249 | 219 | 1.13 | 12.3% |
+| gpt-oss / GPT-4o (OpenAI, o200k) | 257 | 237 | 1.08 | 28.8% |
+| DeepSeek-V3 | 287 | 284 | 1.01 | 35.0% |
+| Mistral Nemo (Tekken) | 306 | 297 | 1.03 | 38.8% |
+| Mistral Small 3.1, Hugging Face file ² | 397 | 414 | 0.96 | 59.3% |
+| Qwen 2.5 / Qwen 3 (Alibaba) | 689 | 723 | 0.95 | 59.3% |
+| Llama 3.1 (Meta) ¹ | 786 | 814 | 0.96 | 71.5% |
+| Phi-4 (Microsoft) / GPT-4 (OpenAI, cl100k) | 793 | 821 | 0.97 | 71.5% |
+
+**The tax is not a side effect of translation.** On Tagore's own Bengali, every tokenizer costs within 0.95–1.19 times what it costs on FLORES Bengali, and the order from best to worst is nearly the same. On Llama 3.1, GPT-4's cl100k and Phi-4, a word of Tagore costs about **8 tokens**; an English word in FLORES costs about 1.2 on the same tokenizers. (Words are not one-to-one between the languages, so this per-word figure is a picture of the cost, not the tax itself; the tax is the sentence-for-sentence table above.)
+
+These stories are in *sadhu bhasha*, the literary Bengali of the 1890s. Tokenizers trained on plenty of modern Bengali (IndicBERT v2, NLLB-200, XLM-RoBERTa, Sarvam-1) need 10–19% more tokens for it than for FLORES; the tokenizers that already cut Bengali into small pieces cost about the same on both.
+
+Run `python scripts/fetch_tagore.py` then `python scripts/measure_tagore.py`; numbers in [`results/tagore.json`](results/tagore.json).
+
 ## Reproduce
 
 ```bash
@@ -74,6 +100,8 @@ pip install -r requirements.txt
 ./fetch.sh                      # FLORES-200 and the public tokenizer files (not stored in this repo)
 python scripts/measure.py       # the token-tax table
 python scripts/mistral_check.py # official vs Hugging Face Mistral tokenizers
+python scripts/fetch_tagore.py  # Golpoguccho, volume 1, from Bengali Wikisource (slow: the site limits request rates)
+python scripts/measure_tagore.py
 ```
 
 Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistral-common` 1.13.1 and `transformers` 5.27.0.
@@ -81,7 +109,7 @@ Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistr
 ## Limits
 
 - Token counts only. The time and memory cost on a GPU has not been measured yet.
-- FLORES-200 is one professional translation of English news-style text; it is not native Bengali writing. A second test set from Paschimbanga's own writing is planned.
+- FLORES-200 is one professional translation of English news-style text. The Tagore set is native Bengali but in 1890s *sadhu bhasha*; modern colloquial Bengali (*cholito bhasha*) from Paschimbanga is still to be tested.
 - The cluster-cut figure is computed from the character offsets each tokenizer reports, and is not available for the tiktoken rows.
 
 ## Prior work
@@ -90,13 +118,13 @@ Petrov, La Malfa, Torr and Bibi showed in 2023 that tokenizers treat languages u
 
 ## Next
 
-1. A Bengali test set from Paschimbanga's own writing (public-domain works of Rabindranath Tagore).
-2. GPU timing and memory: what the tax costs in practice.
+1. GPU timing and memory: what the tax costs in practice.
+2. Modern colloquial Bengali from Paschimbanga.
 3. Fixes: report findings to model and tool maintainers, and test Bengali vocabulary extensions.
 
 ## Licence
 
-Code: MIT, see [LICENSE](LICENSE). FLORES-200 is CC BY-SA 4.0 and is downloaded by `fetch.sh`, not redistributed here. Tokenizer files belong to their publishers.
+Code: MIT, see [LICENSE](LICENSE). FLORES-200 is CC BY-SA 4.0 and is downloaded by `fetch.sh`, not redistributed here. Rabindranath Tagore's works are in the public domain in India; the Wikisource transcriptions are downloaded by `scripts/fetch_tagore.py`, not redistributed here. Tokenizer files belong to their publishers.
 
 ---
 

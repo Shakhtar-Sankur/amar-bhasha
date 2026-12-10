@@ -1,0 +1,133 @@
+{
+ "words": {
+  "Tagore": 70137,
+  "FLORES": 19212
+ },
+ "stories": 33,
+ "rows": [
+  {
+   "model": "Llama 3.1 (Meta)",
+   "Tagore_per100w": 785.8,
+   "Tagore_split_pct": 71.5,
+   "FLORES_per100w": 814.4,
+   "FLORES_split_pct": 70.9,
+   "Tagore_vs_FLORES": 0.96
+  },
+  {
+   "model": "Gemma 3 (Google)",
+   "Tagore_per100w": 176.2,
+   "Tagore_split_pct": 8.4,
+   "FLORES_per100w": 170.9,
+   "FLORES_split_pct": 6.6,
+   "Tagore_vs_FLORES": 1.03
+  },
+  {
+   "model": "Qwen 2.5 (Alibaba)",
+   "Tagore_per100w": 688.6,
+   "Tagore_split_pct": 59.3,
+   "FLORES_per100w": 722.5,
+   "FLORES_split_pct": 59.5,
+   "Tagore_vs_FLORES": 0.95
+  },
+  {
+   "model": "Qwen 3 (Alibaba)",
+   "Tagore_per100w": 688.6,
+   "Tagore_split_pct": 59.3,
+   "FLORES_per100w": 722.5,
+   "FLORES_split_pct": 59.5,
+   "Tagore_vs_FLORES": 0.95
+  },
+  {
+   "model": "DeepSeek-V3",
+   "Tagore_per100w": 286.8,
+   "Tagore_split_pct": 35.0,
+   "FLORES_per100w": 283.8,
+   "FLORES_split_pct": 31.7,
+   "Tagore_vs_FLORES": 1.01
+  },
+  {
+   "model": "Phi-4 (Microsoft)",
+   "Tagore_per100w": 793.0,
+   "Tagore_split_pct": 71.5,
+   "FLORES_per100w": 820.5,
+   "FLORES_split_pct": 71.0,
+   "Tagore_vs_FLORES": 0.97
+  },
+  {
+   "model": "gpt-oss (OpenAI)",
+   "Tagore_per100w": 257.2,
+   "Tagore_split_pct": 28.8,
+   "FLORES_per100w": 237.3,
+   "FLORES_split_pct": 22.8,
+   "Tagore_vs_FLORES": 1.08
+  },
+  {
+   "model": "Mistral Nemo",
+   "Tagore_per100w": 306.0,
+   "Tagore_split_pct": 38.8,
+   "FLORES_per100w": 297.2,
+   "FLORES_split_pct": 32.5,
+   "Tagore_vs_FLORES": 1.03
+  },
+  {
+   "model": "Mistral Small 3.1",
+   "Tagore_per100w": 396.5,
+   "Tagore_split_pct": 59.3,
+   "FLORES_per100w": 413.7,
+   "FLORES_split_pct": 59.5,
+   "Tagore_vs_FLORES": 0.96
+  },
+  {
+   "model": "BLOOM (BigScience)",
+   "Tagore_per100w": 178.7,
+   "Tagore_split_pct": 12.2,
+   "FLORES_per100w": 167.7,
+   "FLORES_split_pct": 9.8,
+   "Tagore_vs_FLORES": 1.07
+  },
+  {
+   "model": "NLLB-200 (Meta)",
+   "Tagore_per100w": 228.2,
+   "Tagore_split_pct": 13.2,
+   "FLORES_per100w": 203.7,
+   "FLORES_split_pct": 11.3,
+   "Tagore_vs_FLORES": 1.12
+  },
+  {
+   "model": "XLM-RoBERTa (Meta)",
+   "Tagore_per100w": 248.6,
+   "Tagore_split_pct": 12.3,
+   "FLORES_per100w": 219.4,
+   "FLORES_split_pct": 10.1,
+   "Tagore_vs_FLORES": 1.13
+  },
+  {
+   "model": "Sarvam-1 (India)",
+   "Tagore_per100w": 231.2,
+   "Tagore_split_pct": 16.1,
+   "FLORES_per100w": 209.7,
+   "FLORES_split_pct": 10.9,
+   "Tagore_vs_FLORES": 1.1
+  },
+  {
+   "model": "IndicBERT v2 (IIT Madras)",
+   "Tagore_per100w": 170.7,
+   "Tagore_split_pct": 6.3,
+   "FLORES_per100w": 143.0,
+   "FLORES_split_pct": 3.4,
+   "Tagore_vs_FLORES": 1.19
+  },
+  {
+   "model": "GPT-4 / GPT-3.5 (OpenAI, cl100k)",
+   "Tagore_per100w": 793.0,
+   "FLORES_per100w": 820.5,
+   "Tagore_vs_FLORES": 0.97
+  },
+  {
+   "model": "GPT-4o (OpenAI, o200k)",
+   "Tagore_per100w": 257.2,
+   "FLORES_per100w": 237.3,
+   "Tagore_vs_FLORES": 1.08
+  }
+ ]
+}
