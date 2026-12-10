@@ -6,6 +6,8 @@ Paschimbanga gave Bengali its printed form. The first book printed with Bengali 
 
 Today, Bengali text reaches language models through a *tokenizer*, which cuts text into pieces before the model sees it. The more pieces a sentence needs, the more memory, time and money it costs. This project measures that cost for Bengali, finds where it comes from, and works on fixes.
 
+**Read the story in plain language: [STORY.md](STORY.md).**
+
 ## Phase 1 result: the Bengali token tax
 
 The same 1,012 sentences (FLORES-200 devtest), professionally translated into each language, were run through the tokenizers of 16 widely used open models.
@@ -79,66 +81,97 @@ Merging PR #84 would fix Bengali completely for this model. These numbers were p
 
 Scripts: `scripts/mistral_check.py`, `scripts/mistral_pr84_check.py`, `scripts/hf_default_check.py`, `scripts/regexfix.py`.
 
-## Native Bengali check: Rabindranath Tagore's *Golpoguccho*
+## Phase 2: three kinds of Bengali
 
-FLORES-200 is English news translated into Bengali. To check the tax on Bengali written in Paschimbanga, the same tokenizers were run on **all 33 stories of *Golpoguccho*, volume 1** (কাবুলিওয়ালা, পোস্ট্‌মাস্টার, ছুটি, সুভা, সমাপ্তি and the rest; 70,137 Bengali words), taken from Bengali Wikisource.
+FLORES-200 is English news translated into Bengali. To check the tax on Bengali written in Paschimbanga, the same tokenizers were run on two more sets:
 
-| Tokenizer | Tokens per 100 words, Tagore | Tokens per 100 words, FLORES Bengali | Tagore ÷ FLORES | Clusters cut, Tagore |
+- **Tagore**: all 33 stories of Rabindranath Tagore's *Golpoguccho*, volume 1 (কাবুলিওয়ালা, পোস্ট্‌মাস্টার, ছুটি, সুভা, সমাপ্তি and the rest; 70,137 words), from Bengali Wikisource. Literary *sadhu bhasha* of the 1890s.
+- **Paschimbanga Wikipedia**: 209 Bengali Wikipedia articles whose opening mentions কলকাতা or পশ্চিমবঙ্গ (99,183 words; selected by `scripts/prepare_bnwiki.py`). Modern written *cholito bhasha*.
+
+Tokens per 100 Bengali words:
+
+| Tokenizer | FLORES (translated news) | Tagore (1890s *sadhu*) | Paschimbanga Wikipedia (modern *cholito*) | Clusters cut: FLORES / Tagore / modern |
 |---|---:|---:|---:|---:|
-| IndicBERT v2 (IIT Madras) | 171 | 143 | 1.19 | 6.3% |
-| Gemma 3 (Google) ¹ | 176 | 171 | 1.03 | 8.4% |
-| BLOOM (BigScience) | 179 | 168 | 1.07 | 12.2% |
-| NLLB-200 (Meta) | 228 | 204 | 1.12 | 13.2% |
-| Sarvam-1 (Sarvam, India) | 231 | 210 | 1.10 | 16.1% |
-| XLM-RoBERTa (Meta) | 249 | 219 | 1.13 | 12.3% |
-| gpt-oss / GPT-4o (OpenAI, o200k) | 257 | 237 | 1.08 | 28.8% |
-| DeepSeek-V3 | 287 | 284 | 1.01 | 35.0% |
-| Mistral Nemo (Tekken) | 306 | 297 | 1.03 | 38.8% |
-| Mistral Small 3.1, Hugging Face file ² | 397 | 414 | 0.96 | 59.3% |
-| Qwen 2.5 / Qwen 3 (Alibaba) | 689 | 723 | 0.95 | 59.3% |
-| Llama 3.1 (Meta) ¹ | 786 | 814 | 0.96 | 71.5% |
-| Phi-4 (Microsoft) / GPT-4 (OpenAI, cl100k) | 793 | 821 | 0.97 | 71.5% |
+| IndicBERT v2 (IIT Madras) | 143 | 171 | 153 | 3.4% / 6.3% / 4.1% |
+| Gemma 3 (Google) ¹ | 171 | 176 | 182 | 6.6% / 8.4% / 7.4% |
+| BLOOM (BigScience) | 168 | 179 | 176 | 9.8% / 12.2% / 10.1% |
+| NLLB-200 (Meta) | 204 | 228 | 234 | 11.3% / 13.2% / 14.3% |
+| Sarvam-1 (Sarvam, India) | 210 | 231 | 211 | 10.9% / 16.1% / 12.1% |
+| XLM-RoBERTa (Meta) | 219 | 249 | 237 | 10.1% / 12.3% / 11.8% |
+| gpt-oss / GPT-4o (OpenAI, o200k) | 237 | 257 | 261 | 22.8% / 28.8% / 25.8% |
+| DeepSeek-V3 | 284 | 287 | 308 | 31.7% / 35.0% / 34.9% |
+| Mistral Nemo (Tekken) | 297 | 306 | 303 | 32.5% / 38.8% / 33.1% |
+| Mistral Small 3.1, Hugging Face file ² | 414 | 396 | 424 | 59.5% / 59.3% / 59.2% |
+| Qwen 2.5 / Qwen 3 (Alibaba) | 722 | 689 | 746 | 59.5% / 59.3% / 59.3% |
+| Llama 3.1 (Meta) ¹ | 814 | 786 | 846 | 70.9% / 71.5% / 70.6% |
+| Phi-4 (Microsoft) / GPT-4 (OpenAI, cl100k) | 820 | 793 | 853 | 71.0% / 71.5% / 70.6% |
 
-**The tax is not a side effect of translation.** On Tagore's own Bengali, every tokenizer costs within 0.95–1.19 times what it costs on FLORES Bengali, and the order from best to worst is nearly the same. On Llama 3.1, GPT-4's cl100k and Phi-4, a word of Tagore costs about **8 tokens**; an English word in FLORES costs about 1.2 on the same tokenizers. (Words are not one-to-one between the languages, so this per-word figure is a picture of the cost, not the tax itself; the tax is the sentence-for-sentence table above.)
+**The tax is the same in all three.** For every tokenizer, Tagore costs 0.95–1.19 times its FLORES figure and modern Paschimbanga Bengali 1.01–1.15 times, and the order from best to worst barely moves. On Llama 3.1, GPT-4's cl100k and Phi-4, one Bengali word costs about **8 tokens** in all three sets; an English word in FLORES costs about 1.2 on the same tokenizers. (Words are not one-to-one between languages, so this per-word figure is a picture of the cost; the tax itself is the sentence-for-sentence table in phase 1.)
 
-These stories are in *sadhu bhasha*, the literary Bengali of the 1890s. Tokenizers trained on plenty of modern Bengali (IndicBERT v2, NLLB-200, XLM-RoBERTa, Sarvam-1) need 10–19% more tokens for it than for FLORES; the tokenizers that already cut Bengali into small pieces cost about the same on both.
+Tokenizers trained on plenty of modern Bengali (IndicBERT v2, NLLB-200, XLM-RoBERTa, Sarvam-1) find Tagore's *sadhu bhasha* 10–19% harder than FLORES; the tokenizers that already cut Bengali into small pieces cost about the same on every set.
 
-Run `python scripts/fetch_tagore.py` then `python scripts/measure_tagore.py`; numbers in [`results/tagore.json`](results/tagore.json).
+Run `python scripts/fetch_tagore.py`, `python scripts/prepare_bnwiki.py` and `python scripts/measure_bengali.py`; numbers in [`results/bengali_sets.json`](results/bengali_sets.json).
+
+## Phase 2b: what the tax costs on a GPU
+
+[**Open the notebook in Google Colab**](https://colab.research.google.com/github/Shakhtar-Sankur/amar-bhasha/blob/main/notebooks/amar_bhasha_gpu_cost.ipynb) (Runtime → T4 GPU → Run all, about 10–15 minutes). It runs the same 200 FLORES sentences in English and Bengali through three small open models whose tokenizers are exactly those measured above (Llama 3.2 1B uses the Llama 3.1 tokenizer; Gemma 3 1B the Gemma 3 tokenizer; and Qwen 2.5 1.5B), and measures the time to read each sentence, the time to write it token by token, and the GPU memory for one long passage. Results: *to be added from the first T4 run.*
+
+## Phase 3: how much can a tokenizer fix remove?
+
+`scripts/extend_vocab.py` learns Bengali pieces from Bengali Wikipedia (39.9 million words, **excluding every test article**), adds the first 4,000–32,000 of them to Llama 3.1's and Qwen's tokenizers after all of their own merges, and adds combining marks (`\p{M}`) to the word pattern. Then it counts again:
+
+| Tokenizer | Bengali pieces added | Bengali tax (FLORES) | Tagore tokens | Paschimbanga Wikipedia tokens | English | Hindi | Tamil |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Llama 3.1 | none | 5.76× | – | – | – | – | – |
+| Llama 3.1 | 4,000 | 1.70× | −67% | −73% | unchanged | +2.4% | unchanged |
+| Llama 3.1 | 8,000 | 1.49× | −70% | −76% | unchanged | +2.4% | unchanged |
+| Llama 3.1 | 16,000 | 1.33× | −73% | −79% | unchanged | +2.4% | unchanged |
+| Llama 3.1 | **32,000** | **1.22×** | **−76%** | **−81%** | unchanged | +2.4% | unchanged |
+| Qwen 2.5 / 3 | none | 5.03× | – | – | – | – | – |
+| Qwen 2.5 / 3 | 4,000 | 1.99× | −57% | −60% | unchanged | 0.0% | unchanged |
+| Qwen 2.5 / 3 | 32,000 | 1.64× | −66% | −67% | unchanged | −0.6% | unchanged |
+
+**What it means:** adding 32,000 Bengali pieces to Llama 3.1's 128,000 (a 25% larger vocabulary) brings its Bengali tax from 5.76× down to **1.22×**, level with Gemma 3, and cuts Tagore's stories to a quarter of the tokens. Even 4,000 pieces remove most of the tax. English is untouched (identical token for token), every text decodes back exactly (0 errors on all six sets), and every special token keeps its id. The word-pattern change costs Llama 2.4% more tokens on Hindi, because Llama's own merges were learned with the old pattern.
+
+**What it does not mean:** this changes only the tokenizer. A model cannot use new pieces until it is trained further, so that their embeddings are learned (continued pre-training on Bengali text). Phase 3 measures how much of the tax a tokenizer fix can remove; it does not retrain a model. Numbers in [`results/vocab_extension.json`](results/vocab_extension.json).
 
 ## Reproduce
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-./fetch.sh                      # FLORES-200 and the public tokenizer files (not stored in this repo)
-python scripts/measure.py       # the token-tax table
-python scripts/mistral_check.py # official vs Hugging Face Mistral tokenizers
-python scripts/fetch_tagore.py  # Golpoguccho, volume 1, from Bengali Wikisource (slow: the site limits request rates)
-python scripts/measure_tagore.py
-python scripts/mistral_pr84_check.py  # the fix proposed in Mistral Small 3.1's pull request #84
+./fetch.sh                             # FLORES-200, Bengali Wikipedia and the public tokenizer files (not stored here)
+python scripts/measure.py              # phase 1: the token-tax table
+python scripts/mistral_check.py        # official vs Hugging Face Mistral tokenizers
+python scripts/mistral_pr84_check.py   # the fix proposed in Mistral Small 3.1's pull request #84
+python scripts/fetch_tagore.py         # Golpoguccho, volume 1, from Bengali Wikisource (slow: the site limits request rates)
+python scripts/prepare_bnwiki.py       # Paschimbanga test set and learning text from Bengali Wikipedia
+python scripts/measure_bengali.py      # phase 2: FLORES, Tagore and modern Bengali
+python scripts/extend_vocab.py         # phase 3: Bengali vocabulary extension
 ```
 
-Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistral-common` 1.13.1 and `transformers` 5.27.0.
+Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistral-common` 1.13.1, `transformers` 5.27.0 and `pyarrow` 26.0.1.
 
 ## Limits
 
-- Token counts only. The time and memory cost on a GPU has not been measured yet.
-- FLORES-200 is one professional translation of English news-style text. The Tagore set is native Bengali but in 1890s *sadhu bhasha*; modern colloquial Bengali (*cholito bhasha*) from Paschimbanga is still to be tested.
+- GPU time and memory are measured by the Colab notebook; its results are still to be added.
+- FLORES-200 is a professional translation of English news-style text. Tagore is native Bengali in 1890s *sadhu bhasha*. The Paschimbanga Wikipedia set is modern *written* Bengali; truly spoken Bengali (conversation, film dialogue) has not been tested, for want of a freely licensed source.
 - The cluster-cut figure is computed from the character offsets each tokenizer reports, and is not available for the tiktoken rows.
+- Phase 3 changes tokenizers only; no model was retrained.
 
 ## Prior work
 
-Petrov, La Malfa, Torr and Bibi showed in 2023 that tokenizers treat languages unequally (*Language Model Tokenizers Introduce Unfairness Between Languages*, NeurIPS 2023), also using FLORES-200. Amar Bhasha focuses on Bengali, covers the 2025–26 generation of models, measures broken letter-clusters, and traces the cause to the word-splitting pattern.
+Petrov, La Malfa, Torr and Bibi showed in 2023 that tokenizers treat languages unequally (*Language Model Tokenizers Introduce Unfairness Between Languages*, NeurIPS 2023), also using FLORES-200. Amar Bhasha focuses on Bengali, covers the 2025–26 generation of models, measures broken letter-clusters, traces the cause to the word-splitting pattern, checks native and modern Bengali from Paschimbanga, and measures how much a vocabulary extension removes.
 
 ## Next
 
-1. GPU timing and memory: what the tax costs in practice.
-2. Modern colloquial Bengali from Paschimbanga.
-3. Fixes: report findings to model and tool maintainers, and test Bengali vocabulary extensions.
+1. Add the GPU results from the Colab notebook.
+2. Continued pre-training of a small model with the extended tokenizer, to measure the gain in practice.
+3. Report the findings to model and tool maintainers.
 
 ## Licence
 
-Code: MIT, see [LICENSE](LICENSE). FLORES-200 is CC BY-SA 4.0 and is downloaded by `fetch.sh`, not redistributed here. Rabindranath Tagore's works are in the public domain in India; the Wikisource transcriptions are downloaded by `scripts/fetch_tagore.py`, not redistributed here. Tokenizer files belong to their publishers.
+Code: MIT, see [LICENSE](LICENSE). FLORES-200 (CC BY-SA 4.0) and Bengali Wikipedia (CC BY-SA 4.0) are downloaded by the scripts, not redistributed here. Rabindranath Tagore's works are in the public domain in India; the Wikisource transcriptions are downloaded by `scripts/fetch_tagore.py`, not redistributed here. Tokenizer files belong to their publishers.
 
 ---
 
