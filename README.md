@@ -64,7 +64,20 @@ Ministral 8B (2410) has matching files (0.0% difference in every language).
 
 **Status, stated plainly:** the mismatch itself is already known ([Hugging Face discussion #84](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84)), and `transformers` 5.27 loads Mistral's official tokenizer for this model by default, so a normal `transformers` user gets the correct Bengali tokens (checked: 1012 / 1012 identical). Earlier reports described the mismatch through digits, code and English-style text, where the difference is small (for example [unsloth-zoo PR #2244](https://github.com/unslothai/unsloth-zoo/pull/2244)). We found no earlier report of its size for Indian languages: every sentence changed and 39–57% more tokens. Any tool that reads `tokenizer.json` directly still gets the wrong tokens for Bengali.
 
-Scripts: `scripts/mistral_check.py`, `scripts/hf_default_check.py`, `scripts/regexfix.py`.
+**A fix already exists.** Mistral's own team opened [pull request #84](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84) on 10 November 2025 to replace the pattern with the one from `tekken.json`; at the time of writing it is marked ready to merge but not merged. A Mistral engineer noted there a discrepancy for "less than a 1% of tokens", which holds for English-style text. Checked against Mistral's official tokenizer:
+
+| Text | Current `tokenizer.json` | `tokenizer.json` from PR #84 |
+|---|---|---|
+| English (FLORES) | +0.0%, 1012 / 1012 identical | 1012 / 1012 identical |
+| Bengali (FLORES) | **+39.2%, 0 / 1012 identical** | **1012 / 1012 identical** |
+| Bengali, Tagore's *Golpoguccho* | **+29.6%, 60 / 2,113 paragraphs identical** | **2,113 / 2,113 identical** |
+| Hindi (FLORES) | +53.6%, 0 / 1012 identical | 1012 / 1012 identical |
+| Tamil (FLORES) | +56.7%, 0 / 1012 identical | 1012 / 1012 identical |
+| Thai (FLORES) | +21.2%, 0 / 1012 identical | 1012 / 1012 identical |
+
+Merging PR #84 would fix Bengali completely for this model. These numbers were posted to the pull request on 10 December 2026 in support of merging it.
+
+Scripts: `scripts/mistral_check.py`, `scripts/mistral_pr84_check.py`, `scripts/hf_default_check.py`, `scripts/regexfix.py`.
 
 ## Native Bengali check: Rabindranath Tagore's *Golpoguccho*
 
@@ -102,6 +115,7 @@ python scripts/measure.py       # the token-tax table
 python scripts/mistral_check.py # official vs Hugging Face Mistral tokenizers
 python scripts/fetch_tagore.py  # Golpoguccho, volume 1, from Bengali Wikisource (slow: the site limits request rates)
 python scripts/measure_tagore.py
+python scripts/mistral_pr84_check.py  # the fix proposed in Mistral Small 3.1's pull request #84
 ```
 
 Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistral-common` 1.13.1 and `transformers` 5.27.0.

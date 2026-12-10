@@ -24,4 +24,7 @@ for r in Mistral-Small-24B-Instruct-2501 Mistral-Small-3.1-24B-Instruct-2503 Min
     [ -f "$out" ] || curl -sSfL -A "$UA" -o "$out" "https://huggingface.co/mistralai/$r/resolve/main/$f"
   done
 done
+# The fix proposed in Hugging Face pull request #84 for Mistral Small 3.1.
+out="tok/mistral31_pr84_tokenizer.json"
+[ -f "$out" ] || curl -sSfL -A "$UA" -o "$out" "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/resolve/refs%2Fpr%2F84/tokenizer.json"
 echo "done: $(ls tok | wc -l) tokenizer files"
