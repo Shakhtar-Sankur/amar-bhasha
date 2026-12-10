@@ -1,0 +1,5 @@
+tokenizers==0.23.3
+tiktoken==0.14.0
+regex==2026.12.8
+mistral-common==1.13.1
+transformers==5.27.0
