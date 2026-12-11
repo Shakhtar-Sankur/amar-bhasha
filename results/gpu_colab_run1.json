@@ -1,0 +1,11 @@
+{
+ "source": "First run of notebooks/amar_bhasha_gpu_cost.ipynb (version of 10 December 2026) on Google Colab, run by Sankur Kundu, 11 December 2026. Summary table as printed by the notebook; ratios are Bengali divided by English for the same text.",
+ "gpu": "Google Colab GPU runtime (the notebook instructs T4; the device name was not part of the printed table)",
+ "sentences_read": 200, "sentences_written": 50,
+ "models": {
+  "Llama 3.2 1B (Llama 3.1 tokenizer)": {"tokens_ratio": 5.81, "write_s_ratio": 5.86, "long_extra_mb_ratio": 5.9, "short_read_s_ratio": 0.6},
+  "Qwen 2.5 1.5B": {"tokens_ratio": 5.07, "write_s_ratio": 5.02, "long_extra_mb_ratio": 5.14, "short_read_s_ratio": 1.45},
+  "Gemma 3 1B": {"tokens_ratio": 1.23, "write_s_ratio": 1.28, "long_extra_mb_ratio": 1.26, "short_read_s_ratio": 1.0}
+ },
+ "caveat": "Short-sentence reading time is not used as a finding: on a GPU a short sentence is processed in parallel, so its time is mostly fixed overhead, and this first version measured all English sentences before all Bengali ones, so start-up cost fell unevenly. The notebook now alternates the languages and also times one long passage."
+}

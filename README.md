@@ -114,7 +114,19 @@ Run `python scripts/fetch_tagore.py`, `python scripts/prepare_bnwiki.py` and `py
 
 ## Phase 2b: what the tax costs on a GPU
 
-[**Open the notebook in Google Colab**](https://colab.research.google.com/github/Shakhtar-Sankur/amar-bhasha/blob/main/notebooks/amar_bhasha_gpu_cost.ipynb) (Runtime → T4 GPU → Run all, about 10–15 minutes). It runs the same 200 FLORES sentences in English and Bengali through three small open models whose tokenizers are exactly those measured above (Llama 3.2 1B uses the Llama 3.1 tokenizer; Gemma 3 1B the Gemma 3 tokenizer; and Qwen 2.5 1.5B), and measures the time to read each sentence, the time to write it token by token, and the GPU memory for one long passage. Results: *to be added from the first T4 run.*
+First results, from a Google Colab GPU run of [the notebook](notebooks/amar_bhasha_gpu_cost.ipynb): the same 200 FLORES sentences in English and Bengali (50 written token by token), on three small open models whose tokenizers are exactly those measured above. Bengali ÷ English, same text:
+
+| Model (tokenizer) | Tokens | **Time to write** | **GPU memory** (one long passage) |
+|---|---:|---:|---:|
+| Llama 3.2 1B (Llama 3.1 tokenizer) | 5.81× | **5.86×** | **5.90×** |
+| Qwen 2.5 1.5B | 5.07× | **5.02×** | **5.14×** |
+| Gemma 3 1B | 1.23× | 1.28× | 1.26× |
+
+**The token tax is a real cost on a GPU.** Writing a Bengali sentence takes about six times as long as writing the same sentence in English on Llama, and five times on Qwen; reading a long Bengali passage takes about six times the memory. Time and memory follow the token count almost exactly. Gemma, whose tokenizer treats Bengali fairly, stays within 1.3× of English on every measure: the cost comes from the tokenizer, not from the language.
+
+*Not used as a finding:* the time to read one short sentence (0.6×, 1.45× and 1.0×). A GPU processes a short sentence's tokens in parallel, so this time is mostly fixed overhead; and the first version of the notebook measured all English sentences before all Bengali ones, so start-up cost fell unevenly. The notebook now measures the two languages in turn and also times reading one long passage. Raw numbers: [`results/gpu_colab_run1.json`](results/gpu_colab_run1.json).
+
+[**Run it yourself in Google Colab**](https://colab.research.google.com/github/Shakhtar-Sankur/amar-bhasha/blob/main/notebooks/amar_bhasha_gpu_cost.ipynb) (Runtime → T4 GPU → Run all, about 10–15 minutes).
 
 ## Phase 3: how much can a tokenizer fix remove?
 
@@ -154,7 +166,7 @@ Measured on 10 December 2026 with `tokenizers` 0.23.3, `tiktoken` 0.14.0, `mistr
 
 ## Limits
 
-- GPU time and memory are measured by the Colab notebook; its results are still to be added.
+- The GPU results come from one Colab run on small (1–1.5 billion parameter) models; the short-sentence reading time from that run is not reliable (see phase 2b). Larger models and repeated runs are still to be measured.
 - FLORES-200 is a professional translation of English news-style text. Tagore is native Bengali in 1890s *sadhu bhasha*. The Paschimbanga Wikipedia set is modern *written* Bengali; truly spoken Bengali (conversation, film dialogue) has not been tested, for want of a freely licensed source.
 - The cluster-cut figure is computed from the character offsets each tokenizer reports, and is not available for the tiktoken rows.
 - Phase 3 changes tokenizers only; no model was retrained.
@@ -165,7 +177,7 @@ Petrov, La Malfa, Torr and Bibi showed in 2023 that tokenizers treat languages u
 
 ## Next
 
-1. Add the GPU results from the Colab notebook.
+1. Re-run the improved notebook for reliable reading times, and add larger models.
 2. Continued pre-training of a small model with the extended tokenizer, to measure the gain in practice.
 3. Report the findings to model and tool maintainers.
 

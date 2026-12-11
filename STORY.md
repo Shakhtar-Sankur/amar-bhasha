@@ -26,7 +26,9 @@ A fair tokenizer would cut the same meaning into about the same number of pieces
 
 **5. A popular model's file was getting Bengali wrong, and a fix was waiting.** For Mistral Small 3.1, the tokenizer file most tools load differs from Mistral's official one on **every** Bengali sentence, using 39% more tokens. Mistral's own team had already written a fix in November 2025, but it had not been merged. Amar Bhasha checked it: the fix makes Bengali match exactly, on every sentence and every Tagore paragraph. Those numbers are now posted on the fix, in support of merging it.
 
-**6. The tax can be removed.** Teaching Llama 3.1's tokenizer 32,000 Bengali pieces, learned from Bengali Wikipedia and tested only on text it never saw, brings Bengali from **5.76 times** English down to **1.22 times**, level with the best tokenizers. Tagore's stories need a quarter of the tokens. English does not change at all, and every text comes back exactly as it went in. A model still has to be trained to use the new pieces, but the size of the possible gain is now known.
+**6. On a real GPU, the tax costs real time and memory.** On the same 200 sentences, writing Bengali took about **six times as long** as English on a small Llama model and five times on Qwen, and reading a long Bengali passage took about **six times the memory**. On Gemma, whose tokenizer treats Bengali fairly, the cost stayed within 1.3 times English. The cost comes from the tokenizer, not from the language.
+
+**7. The tax can be removed.** Teaching Llama 3.1's tokenizer 32,000 Bengali pieces, learned from Bengali Wikipedia and tested only on text it never saw, brings Bengali from **5.76 times** English down to **1.22 times**, level with the best tokenizers. Tagore's stories need a quarter of the tokens. English does not change at all, and every text comes back exactly as it went in. A model still has to be trained to use the new pieces, but the size of the possible gain is now known.
 
 ## Why this matters for Paschimbanga
 
@@ -34,6 +36,6 @@ Bengali is spoken by about 270 million people, and Kolkata is home to one of the
 
 ## Everything is open
 
-Every number here can be reproduced from the scripts in this repository, with the exact versions listed in the README. The text used for testing is downloaded from its sources and not copied here. Next: measuring the cost on a GPU with the Colab notebook, and training a small model with the extended tokenizer.
+Every number here can be reproduced from the scripts in this repository, with the exact versions listed in the README. The text used for testing is downloaded from its sources and not copied here. Next: larger models on the GPU, and training a small model with the extended tokenizer.
 
 https://github.com/Shakhtar-Sankur/amar-bhasha
